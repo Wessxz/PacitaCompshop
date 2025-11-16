@@ -157,7 +157,7 @@ Partial Class Pcmanagement
         '
         'cmbPCStatus
         '
-        Me.cmbPCStatus.Items.AddRange(New Object() {"Available", "In Use", "Maintenance"})
+        Me.cmbPCStatus.Items.AddRange(New Object() {"Available", "Maintenance"})
         Me.cmbPCStatus.Location = New System.Drawing.Point(120, 96)
         Me.cmbPCStatus.Name = "cmbPCStatus"
         Me.cmbPCStatus.Size = New System.Drawing.Size(200, 24)

@@ -17,27 +17,35 @@ Public Class frmanalytics
 #Region "Load KPI Labels"
     Private Sub LoadFinancialKPIs()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
 
                 ' Total Revenue
                 Dim cmdRevenue As New MySqlCommand("SELECT IFNULL(SUM(TotalAmount),0) FROM sales WHERE PaymentStatus='Paid'", conn)
-                lblTotalRevenue.Text = "💰 Total Revenue: ₱" & Convert.ToDecimal(cmdRevenue.ExecuteScalar()).ToString("F2")
+                Dim revenueResult = cmdRevenue.ExecuteScalar()
+                Dim totalRevenue As Decimal = If(IsDBNull(revenueResult), 0D, Convert.ToDecimal(revenueResult))
+                lblTotalRevenue.Text = "💰 Total Revenue: ₱" & totalRevenue.ToString("F2")
 
                 ' Total Sessions
                 Dim cmdSessions As New MySqlCommand("SELECT COUNT(*) FROM sales", conn)
-                lblTotalSessions.Text = "🖥 Total Sessions: " & cmdSessions.ExecuteScalar().ToString()
+                Dim sessionResult = cmdSessions.ExecuteScalar()
+                Dim totalSessions As Integer = If(IsDBNull(sessionResult), 0, Convert.ToInt32(sessionResult))
+                lblTotalSessions.Text = "🖥 Total Sessions: " & totalSessions.ToString()
 
                 ' Outstanding Billing
                 Dim cmdOutstanding As New MySqlCommand("SELECT IFNULL(SUM(Amount),0) FROM billing WHERE Status='Pending'", conn)
-                lblOutstandingBilling.Text = "🧾 Outstanding Billing: ₱" & Convert.ToDecimal(cmdOutstanding.ExecuteScalar()).ToString("F2")
+                Dim outstandingResult = cmdOutstanding.ExecuteScalar()
+                Dim outstanding As Decimal = If(IsDBNull(outstandingResult), 0D, Convert.ToDecimal(outstandingResult))
+                lblOutstandingBilling.Text = "🧾 Outstanding Billing: ₱" & outstanding.ToString("F2")
 
                 ' Maintenance Requests
                 Dim cmdMaintenance As New MySqlCommand("SELECT COUNT(*) FROM computers WHERE Status='Maintenance'", conn)
-                lblTotalMaintenance.Text = "🛠 Maintenance Requests: " & cmdMaintenance.ExecuteScalar().ToString()
+                Dim maintResult = cmdMaintenance.ExecuteScalar()
+                Dim totalMaint As Integer = If(IsDBNull(maintResult), 0, Convert.ToInt32(maintResult))
+                lblTotalMaintenance.Text = "🛠 Maintenance Requests: " & totalMaint.ToString()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading KPIs: " & ex.Message)
         End Try
     End Sub
 #End Region
@@ -47,7 +55,7 @@ Public Class frmanalytics
     ' 1️⃣ Daily Revenue (Column)
     Private Sub LoadDailyRevenueChart()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim cmd As New MySqlCommand("
                     SELECT CAST(StartTime AS DATE) AS SaleDate, SUM(TotalAmount) AS Revenue
@@ -56,7 +64,6 @@ Public Class frmanalytics
                     ORDER BY SaleDate ASC", conn)
                 Dim reader = cmd.ExecuteReader()
 
-                ' Ensure series exists
                 If ChartDailyRevenue.Series.IndexOf("Revenue") = -1 Then ChartDailyRevenue.Series.Add("Revenue")
 
                 With ChartDailyRevenue
@@ -68,21 +75,21 @@ Public Class frmanalytics
                 End With
 
                 While reader.Read()
-                    Dim value As Decimal = Convert.ToDecimal(reader("Revenue"))
-                    Dim dateLabel As String = Convert.ToDateTime(reader("SaleDate")).ToString("MMM dd")
+                    Dim value As Decimal = If(IsDBNull(reader("Revenue")), 0D, Convert.ToDecimal(reader("Revenue")))
+                    Dim dateLabel As String = If(IsDBNull(reader("SaleDate")), "", Convert.ToDateTime(reader("SaleDate")).ToString("MMM dd"))
                     Dim idx As Integer = ChartDailyRevenue.Series("Revenue").Points.AddXY(dateLabel, value)
                     ChartDailyRevenue.Series("Revenue").Points(idx).Label = value.ToString("F2")
                 End While
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading daily revenue: " & ex.Message)
         End Try
     End Sub
 
     ' 2️⃣ Monthly Revenue (last 6 months)
     Private Sub LoadMonthlyRevenueChart()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim cmd As New MySqlCommand("
                     SELECT DATE_FORMAT(StartTime,'%Y-%m') AS Month, SUM(TotalAmount) AS Revenue
@@ -103,21 +110,21 @@ Public Class frmanalytics
                 End With
 
                 While reader.Read()
-                    Dim value As Decimal = Convert.ToDecimal(reader("Revenue"))
-                    Dim monthLabel As String = Convert.ToDateTime(reader("Month") & "-01").ToString("MMM yyyy")
+                    Dim value As Decimal = If(IsDBNull(reader("Revenue")), 0D, Convert.ToDecimal(reader("Revenue")))
+                    Dim monthLabel As String = If(IsDBNull(reader("Month")), "", Convert.ToDateTime(reader("Month") & "-01").ToString("MMM yyyy"))
                     Dim idx As Integer = ChartMonthlyRevenue.Series("Revenue").Points.AddXY(monthLabel, value)
                     ChartMonthlyRevenue.Series("Revenue").Points(idx).Label = value.ToString("F2")
                 End While
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading monthly revenue: " & ex.Message)
         End Try
     End Sub
 
     ' 3️⃣ PC Usage (Column)
     Private Sub LoadPCUsageChart()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim cmd As New MySqlCommand("
                     SELECT c.ComputerName, COUNT(s.SaleID) AS Sessions
@@ -137,21 +144,21 @@ Public Class frmanalytics
                 End With
 
                 While reader.Read()
-                    Dim value As Integer = Convert.ToInt32(reader("Sessions"))
-                    Dim computerName As String = reader("ComputerName").ToString()
+                    Dim value As Integer = If(IsDBNull(reader("Sessions")), 0, Convert.ToInt32(reader("Sessions")))
+                    Dim computerName As String = If(IsDBNull(reader("ComputerName")), "Unknown", reader("ComputerName").ToString())
                     Dim idx As Integer = ChartPCUsage.Series("PCUsage").Points.AddXY(computerName, value)
                     ChartPCUsage.Series("PCUsage").Points(idx).Label = value.ToString()
                 End While
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading PC usage: " & ex.Message)
         End Try
     End Sub
 
     ' 4️⃣ Billing Status (Pie)
     Private Sub LoadBillingStatusChart()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim cmd As New MySqlCommand("
                     SELECT Status, COUNT(*) AS CountStatus
@@ -168,21 +175,21 @@ Public Class frmanalytics
                 End With
 
                 While reader.Read()
-                    Dim value As Integer = Convert.ToInt32(reader("CountStatus"))
-                    Dim status As String = reader("Status").ToString()
+                    Dim value As Integer = If(IsDBNull(reader("CountStatus")), 0, Convert.ToInt32(reader("CountStatus")))
+                    Dim status As String = If(IsDBNull(reader("Status")), "Unknown", reader("Status").ToString())
                     Dim idx As Integer = ChartBillingStatus.Series("Billing").Points.AddXY(status, value)
                     ChartBillingStatus.Series("Billing").Points(idx).Label = status & " (" & value.ToString() & ")"
                 End While
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading billing status: " & ex.Message)
         End Try
     End Sub
 
     ' 5️⃣ Replacement / Maintenance Requests (Pie)
     Private Sub LoadReplacementMaintenanceChart()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim cmd As New MySqlCommand("
                     SELECT Status, COUNT(*) AS CountStatus
@@ -199,24 +206,23 @@ Public Class frmanalytics
                 End With
 
                 While reader.Read()
-                    Dim value As Integer = Convert.ToInt32(reader("CountStatus"))
-                    Dim status As String = reader("Status").ToString()
+                    Dim value As Integer = If(IsDBNull(reader("CountStatus")), 0, Convert.ToInt32(reader("CountStatus")))
+                    Dim status As String = If(IsDBNull(reader("Status")), "Unknown", reader("Status").ToString())
                     Dim idx As Integer = ChartReplacement.Series("Replacement").Points.AddXY(status, value)
                     ChartReplacement.Series("Replacement").Points(idx).Label = status & " (" & value.ToString() & ")"
                 End While
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading replacements: " & ex.Message)
         End Try
     End Sub
-
 #End Region
 
 #Region "Pending Tables"
 
     Private Sub LoadPendingBilling()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim da As New MySqlDataAdapter("
                     SELECT b.BillID, s.SaleID, b.Amount, b.Status 
@@ -228,13 +234,13 @@ Public Class frmanalytics
                 dgvPendingBilling.DataSource = dt
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading pending billing: " & ex.Message)
         End Try
     End Sub
 
     Private Sub LoadReplacementRequests()
         Try
-            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb;")
+            Using conn As New MySqlConnection("server=localhost;user id=root;password=;database=pacitacmpdb#;")
                 conn.Open()
                 Dim da As New MySqlDataAdapter("
                     SELECT ReplacementID, ComputerID, ItemName, Status, Cost 
@@ -245,10 +251,9 @@ Public Class frmanalytics
                 dgvReplacementRequests.DataSource = dt
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show("Error loading replacement requests: " & ex.Message)
         End Try
     End Sub
-
 #End Region
 
 End Class

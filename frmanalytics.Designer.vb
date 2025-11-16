@@ -63,13 +63,9 @@ Partial Class frmanalytics
         Me.PanelTop.BackColor = System.Drawing.Color.WhiteSmoke
         Me.PanelTop.Padding = New System.Windows.Forms.Padding(10)
 
-        ' KPI Cards size
-        Dim kpiWidth As Integer = 300, kpiHeight As Integer = 120
-        Dim kpiGap As Integer = 20
-
         ' Card: Total Revenue
         Me.CardTotalRevenue.BackColor = System.Drawing.Color.FromArgb(52, 152, 219)
-        Me.CardTotalRevenue.Size = New System.Drawing.Size(kpiWidth, kpiHeight)
+        Me.CardTotalRevenue.Size = New System.Drawing.Size(300, 120)
         Me.CardTotalRevenue.Location = New System.Drawing.Point(10, 10)
         Me.lblTotalRevenue.ForeColor = System.Drawing.Color.White
         Me.lblTotalRevenue.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
@@ -80,8 +76,8 @@ Partial Class frmanalytics
 
         ' Card: Total Sessions
         Me.CardTotalSessions.BackColor = System.Drawing.Color.FromArgb(46, 204, 113)
-        Me.CardTotalSessions.Size = New System.Drawing.Size(kpiWidth, kpiHeight)
-        Me.CardTotalSessions.Location = New System.Drawing.Point(10 + kpiWidth + kpiGap, 10)
+        Me.CardTotalSessions.Size = New System.Drawing.Size(300, 120)
+        Me.CardTotalSessions.Location = New System.Drawing.Point(330, 10)
         Me.lblTotalSessions.ForeColor = System.Drawing.Color.White
         Me.lblTotalSessions.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
         Me.lblTotalSessions.AutoSize = True
@@ -91,8 +87,8 @@ Partial Class frmanalytics
 
         ' Card: Outstanding Billing
         Me.CardOutstandingBilling.BackColor = System.Drawing.Color.FromArgb(231, 76, 60)
-        Me.CardOutstandingBilling.Size = New System.Drawing.Size(kpiWidth, kpiHeight)
-        Me.CardOutstandingBilling.Location = New System.Drawing.Point(10 + 2 * (kpiWidth + kpiGap), 10)
+        Me.CardOutstandingBilling.Size = New System.Drawing.Size(300, 120)
+        Me.CardOutstandingBilling.Location = New System.Drawing.Point(650, 10)
         Me.lblOutstandingBilling.ForeColor = System.Drawing.Color.White
         Me.lblOutstandingBilling.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
         Me.lblOutstandingBilling.AutoSize = True
@@ -102,8 +98,8 @@ Partial Class frmanalytics
 
         ' Card: Total Maintenance
         Me.CardTotalMaintenance.BackColor = System.Drawing.Color.FromArgb(241, 196, 15)
-        Me.CardTotalMaintenance.Size = New System.Drawing.Size(kpiWidth, kpiHeight)
-        Me.CardTotalMaintenance.Location = New System.Drawing.Point(10 + 3 * (kpiWidth + kpiGap), 10)
+        Me.CardTotalMaintenance.Size = New System.Drawing.Size(300, 120)
+        Me.CardTotalMaintenance.Location = New System.Drawing.Point(970, 10)
         Me.lblTotalMaintenance.ForeColor = System.Drawing.Color.White
         Me.lblTotalMaintenance.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold)
         Me.lblTotalMaintenance.AutoSize = True

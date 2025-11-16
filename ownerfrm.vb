@@ -1,4 +1,6 @@
-﻿Public Class ownerfrm
+﻿Imports MySql.Data.MySqlClient
+
+Public Class ownerfrm
 
     Public Sub New()
         InitializeComponent()
@@ -46,10 +48,43 @@
     End Sub
 
     Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click
-        If MsgBox("Are you sure you want to logout?", vbQuestion + vbYesNo, "Logout") = vbYes Then
-            Me.Close()
-            Form1.Show()
+        ' Confirm logout
+        If MsgBox("Are you sure you want to logout?", vbQuestion + vbYesNo, "Logout Confirmation") = vbNo Then
+            Return
         End If
+
+        Try
+            Dbconnection.OpenConnection()
+
+            ' 1️⃣ Update staff_sessions
+            Dim updateSession As String = "
+                UPDATE staff_sessions
+                SET LogoutTime = NOW()
+                WHERE UserID = @userID AND LogoutTime IS NULL
+            "
+            Dbconnection.cmd = New MySqlCommand(updateSession, Dbconnection.conn)
+            Dbconnection.cmd.Parameters.AddWithValue("@userID", LoggedInUserID)
+            Dbconnection.cmd.ExecuteNonQuery()
+
+            ' 2️⃣ Update users table
+            Dim updateStatus As String = "
+                UPDATE users
+                SET Status = 'Inactive'
+                WHERE UserID = @userID
+            "
+            Dbconnection.cmd = New MySqlCommand(updateStatus, Dbconnection.conn)
+            Dbconnection.cmd.Parameters.AddWithValue("@userID", LoggedInUserID)
+            Dbconnection.cmd.ExecuteNonQuery()
+
+
+
+        Catch ex As Exception
+            MessageBox.Show("Error updating logout: " & ex.Message)
+        Finally
+            Dbconnection.CloseConnection()
+        End Try
+
+        Me.Close()
     End Sub
 
     Private Sub ownerfrm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -65,6 +100,7 @@
         Catch ex As Exception
             lblOwnerName.Text = "Welcome, Staff"
         End Try
+        LoadChildForm(New ownerdashboardfrm())
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click

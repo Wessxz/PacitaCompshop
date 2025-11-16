@@ -11,14 +11,12 @@ Module Dbconnection
     Public loginusername As String
     Public dt As DataTable
 
-    ' ✅ Function to open the connection safely
     Public Sub OpenConnection()
         If conn.State = ConnectionState.Closed Then
             conn.Open()
         End If
     End Sub
 
-    ' ✅ Function to close the connection
     Public Sub CloseConnection()
         If conn.State = ConnectionState.Open Then
             conn.Close()
@@ -41,7 +39,6 @@ Module Dbconnection
             cmd.Parameters.AddWithValue("@msg", $"{actionType}: {description}")
             cmd.ExecuteNonQuery()
         Catch ex As Exception
-            ' Optional: show a message or silently ignore
             MessageBox.Show("Error logging activity: " & ex.Message, "Logging Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             CloseConnection()

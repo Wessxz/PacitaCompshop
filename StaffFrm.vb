@@ -7,32 +7,6 @@ Public Class StaffFrm
     Private salesTrackerFormInstance As frmsalestracker
     Private billingFormInstance As frmBillingRequest
 
-    ' ====== FORM LOAD ======
-    Private Sub StaffFrm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Try
-            ' Display logged-in staff
-            If Not String.IsNullOrEmpty(LoggedInFullName) Then
-                lblStaffName.Text = "Welcome, " & LoggedInFullName
-            ElseIf Not String.IsNullOrEmpty(loginusername) Then
-                lblStaffName.Text = "Welcome, " & loginusername
-            Else
-                lblStaffName.Text = "Welcome, Staff"
-            End If
-
-            ' Initialize child forms
-            sessionFormInstance = New sessionfrm()
-            pcStatusFormInstance = New Frmpcstatus()
-            salesTrackerFormInstance = New frmsalestracker()
-            billingFormInstance = New frmBillingRequest()
-
-            ' Enable double buffering
-            Me.DoubleBuffered = True
-            SetDoubleBuffered(pnlMain)
-
-        Catch ex As Exception
-            MessageBox.Show("Error during StaffFrm load: " & ex.Message)
-        End Try
-    End Sub
 
     ' ====== DOUBLE BUFFER HELPER ======
     Private Sub SetDoubleBuffered(ctrl As Control)
@@ -138,4 +112,37 @@ Public Class StaffFrm
 
     Private Sub lblStaffName_Click(sender As Object, e As EventArgs) Handles lblStaffName.Click
     End Sub
+
+    Private Sub pnlSidebar_Paint(sender As Object, e As PaintEventArgs) Handles pnlSidebar.Paint
+
+    End Sub
+    Private Sub StaffFrm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Try
+            ' Display logged-in staff
+            If Not String.IsNullOrEmpty(LoggedInFullName) Then
+                lblStaffName.Text = "Welcome, " & LoggedInFullName
+            ElseIf Not String.IsNullOrEmpty(loginusername) Then
+                lblStaffName.Text = "Welcome, " & loginusername
+            Else
+                lblStaffName.Text = "Welcome, Staff"
+            End If
+
+            ' Initialize child forms
+            sessionFormInstance = New sessionfrm()
+            pcStatusFormInstance = New Frmpcstatus()
+            salesTrackerFormInstance = New frmsalestracker()
+            billingFormInstance = New frmBillingRequest()
+
+            ' Enable double buffering
+            Me.DoubleBuffered = True
+            SetDoubleBuffered(pnlMain)
+
+            ' ✅ Auto-load Session form when StaffFrm opens
+            LoadChildForm(sessionFormInstance)
+
+        Catch ex As Exception
+            MessageBox.Show("Error during StaffFrm load: " & ex.Message)
+        End Try
+    End Sub
+
 End Class

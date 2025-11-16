@@ -39,7 +39,7 @@ Partial Class sessionfrm
         Me.pnlHeader.Controls.Add(Me.lblTitle)
         Me.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top
         Me.pnlHeader.Location = New System.Drawing.Point(0, 0)
-        Me.pnlHeader.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.pnlHeader.Margin = New System.Windows.Forms.Padding(4)
         Me.pnlHeader.Name = "pnlHeader"
         Me.pnlHeader.Size = New System.Drawing.Size(1275, 48)
         Me.pnlHeader.TabIndex = 2
@@ -62,7 +62,7 @@ Partial Class sessionfrm
         Me.pnlComputers.BackColor = System.Drawing.Color.FromArgb(CType(CType(240, Byte), Integer), CType(CType(242, Byte), Integer), CType(CType(245, Byte), Integer))
         Me.pnlComputers.Dock = System.Windows.Forms.DockStyle.Fill
         Me.pnlComputers.Location = New System.Drawing.Point(0, 48)
-        Me.pnlComputers.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.pnlComputers.Margin = New System.Windows.Forms.Padding(4)
         Me.pnlComputers.Name = "pnlComputers"
         Me.pnlComputers.Padding = New System.Windows.Forms.Padding(20, 16, 20, 16)
         Me.pnlComputers.Size = New System.Drawing.Size(975, 667)
@@ -90,7 +90,7 @@ Partial Class sessionfrm
         Me.pnlInfo.Controls.Add(Me.btnEnd)
         Me.pnlInfo.Dock = System.Windows.Forms.DockStyle.Right
         Me.pnlInfo.Location = New System.Drawing.Point(975, 48)
-        Me.pnlInfo.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.pnlInfo.Margin = New System.Windows.Forms.Padding(4)
         Me.pnlInfo.Name = "pnlInfo"
         Me.pnlInfo.Padding = New System.Windows.Forms.Padding(20, 16, 20, 16)
         Me.pnlInfo.Size = New System.Drawing.Size(300, 667)
@@ -146,7 +146,7 @@ Partial Class sessionfrm
         Me.cmbSessionType.Font = New System.Drawing.Font("Segoe UI", 12.0!)
         Me.cmbSessionType.Items.AddRange(New Object() {"Open", "Fixed"})
         Me.cmbSessionType.Location = New System.Drawing.Point(11, 154)
-        Me.cmbSessionType.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.cmbSessionType.Margin = New System.Windows.Forms.Padding(4)
         Me.cmbSessionType.Name = "cmbSessionType"
         Me.cmbSessionType.Size = New System.Drawing.Size(249, 36)
         Me.cmbSessionType.TabIndex = 4
@@ -166,7 +166,7 @@ Partial Class sessionfrm
         '
         Me.txtSales.Font = New System.Drawing.Font("Segoe UI", 12.0!)
         Me.txtSales.Location = New System.Drawing.Point(11, 228)
-        Me.txtSales.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.txtSales.Margin = New System.Windows.Forms.Padding(4)
         Me.txtSales.Name = "txtSales"
         Me.txtSales.Size = New System.Drawing.Size(249, 34)
         Me.txtSales.TabIndex = 6
@@ -186,7 +186,7 @@ Partial Class sessionfrm
         '
         Me.txtExtraMinutes.Font = New System.Drawing.Font("Segoe UI", 12.0!)
         Me.txtExtraMinutes.Location = New System.Drawing.Point(11, 302)
-        Me.txtExtraMinutes.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.txtExtraMinutes.Margin = New System.Windows.Forms.Padding(4)
         Me.txtExtraMinutes.Name = "txtExtraMinutes"
         Me.txtExtraMinutes.Size = New System.Drawing.Size(132, 34)
         Me.txtExtraMinutes.TabIndex = 14
@@ -198,7 +198,7 @@ Partial Class sessionfrm
         Me.btnAddMinutes.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnAddMinutes.ForeColor = System.Drawing.Color.White
         Me.btnAddMinutes.Location = New System.Drawing.Point(153, 302)
-        Me.btnAddMinutes.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnAddMinutes.Margin = New System.Windows.Forms.Padding(4)
         Me.btnAddMinutes.Name = "btnAddMinutes"
         Me.btnAddMinutes.Size = New System.Drawing.Size(108, 36)
         Me.btnAddMinutes.TabIndex = 15
@@ -220,7 +220,7 @@ Partial Class sessionfrm
         '
         Me.txtMessage.Font = New System.Drawing.Font("Segoe UI", 12.0!)
         Me.txtMessage.Location = New System.Drawing.Point(11, 373)
-        Me.txtMessage.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.txtMessage.Margin = New System.Windows.Forms.Padding(4)
         Me.txtMessage.Name = "txtMessage"
         Me.txtMessage.Size = New System.Drawing.Size(249, 34)
         Me.txtMessage.TabIndex = 17
@@ -232,7 +232,7 @@ Partial Class sessionfrm
         Me.btnSendMsg.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnSendMsg.ForeColor = System.Drawing.Color.White
         Me.btnSendMsg.Location = New System.Drawing.Point(11, 416)
-        Me.btnSendMsg.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnSendMsg.Margin = New System.Windows.Forms.Padding(4)
         Me.btnSendMsg.Name = "btnSendMsg"
         Me.btnSendMsg.Size = New System.Drawing.Size(251, 50)
         Me.btnSendMsg.TabIndex = 18
@@ -246,7 +246,7 @@ Partial Class sessionfrm
         Me.btnShutdown.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnShutdown.ForeColor = System.Drawing.Color.White
         Me.btnShutdown.Location = New System.Drawing.Point(11, 474)
-        Me.btnShutdown.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnShutdown.Margin = New System.Windows.Forms.Padding(4)
         Me.btnShutdown.Name = "btnShutdown"
         Me.btnShutdown.Size = New System.Drawing.Size(251, 50)
         Me.btnShutdown.TabIndex = 19
@@ -260,7 +260,7 @@ Partial Class sessionfrm
         Me.btnOpenPC.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnOpenPC.ForeColor = System.Drawing.Color.White
         Me.btnOpenPC.Location = New System.Drawing.Point(11, 532)
-        Me.btnOpenPC.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnOpenPC.Margin = New System.Windows.Forms.Padding(4)
         Me.btnOpenPC.Name = "btnOpenPC"
         Me.btnOpenPC.Size = New System.Drawing.Size(251, 50)
         Me.btnOpenPC.TabIndex = 20
@@ -274,7 +274,7 @@ Partial Class sessionfrm
         Me.btnStart.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnStart.ForeColor = System.Drawing.Color.White
         Me.btnStart.Location = New System.Drawing.Point(11, 590)
-        Me.btnStart.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnStart.Margin = New System.Windows.Forms.Padding(4)
         Me.btnStart.Name = "btnStart"
         Me.btnStart.Size = New System.Drawing.Size(251, 50)
         Me.btnStart.TabIndex = 7
@@ -288,7 +288,7 @@ Partial Class sessionfrm
         Me.btnEnd.Font = New System.Drawing.Font("Segoe UI", 11.0!, System.Drawing.FontStyle.Bold)
         Me.btnEnd.ForeColor = System.Drawing.Color.White
         Me.btnEnd.Location = New System.Drawing.Point(11, 647)
-        Me.btnEnd.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnEnd.Margin = New System.Windows.Forms.Padding(4)
         Me.btnEnd.Name = "btnEnd"
         Me.btnEnd.Size = New System.Drawing.Size(251, 50)
         Me.btnEnd.TabIndex = 8
@@ -308,7 +308,7 @@ Partial Class sessionfrm
         Me.Controls.Add(Me.pnlInfo)
         Me.Controls.Add(Me.pnlHeader)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
-        Me.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.Margin = New System.Windows.Forms.Padding(4)
         Me.Name = "sessionfrm"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
         Me.Text = "Manage Sessions"

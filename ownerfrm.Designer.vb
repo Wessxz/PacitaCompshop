@@ -24,12 +24,12 @@ Partial Class ownerfrm
         Me.lblOwnerName = New System.Windows.Forms.Label()
         Me.btnLogout = New System.Windows.Forms.Button()
         Me.pnlSidebar = New System.Windows.Forms.Panel()
+        Me.Button1 = New System.Windows.Forms.Button()
         Me.btnMonitoring = New System.Windows.Forms.Button()
         Me.btnApprovals = New System.Windows.Forms.Button()
         Me.btnSalesAnalytics = New System.Windows.Forms.Button()
         Me.btnDashboard = New System.Windows.Forms.Button()
         Me.pnlMain = New System.Windows.Forms.Panel()
-        Me.Button1 = New System.Windows.Forms.Button()
         Me.pnlHeader.SuspendLayout()
         Me.pnlSidebar.SuspendLayout()
         Me.SuspendLayout()
@@ -42,8 +42,9 @@ Partial Class ownerfrm
         Me.pnlHeader.Controls.Add(Me.btnLogout)
         Me.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top
         Me.pnlHeader.Location = New System.Drawing.Point(0, 0)
+        Me.pnlHeader.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.pnlHeader.Name = "pnlHeader"
-        Me.pnlHeader.Size = New System.Drawing.Size(1245, 52)
+        Me.pnlHeader.Size = New System.Drawing.Size(1660, 64)
         Me.pnlHeader.TabIndex = 0
         '
         'lblTitle
@@ -51,9 +52,10 @@ Partial Class ownerfrm
         Me.lblTitle.AutoSize = True
         Me.lblTitle.Font = New System.Drawing.Font("Segoe UI", 15.75!, System.Drawing.FontStyle.Bold)
         Me.lblTitle.ForeColor = System.Drawing.Color.White
-        Me.lblTitle.Location = New System.Drawing.Point(17, 13)
+        Me.lblTitle.Location = New System.Drawing.Point(23, 16)
+        Me.lblTitle.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblTitle.Name = "lblTitle"
-        Me.lblTitle.Size = New System.Drawing.Size(345, 30)
+        Me.lblTitle.Size = New System.Drawing.Size(448, 37)
         Me.lblTitle.TabIndex = 0
         Me.lblTitle.Text = "Pacita Computer Shop - Owner UI"
         '
@@ -63,9 +65,10 @@ Partial Class ownerfrm
         Me.lblOwnerName.AutoSize = True
         Me.lblOwnerName.Font = New System.Drawing.Font("Segoe UI", 10.0!)
         Me.lblOwnerName.ForeColor = System.Drawing.Color.WhiteSmoke
-        Me.lblOwnerName.Location = New System.Drawing.Point(975, 17)
+        Me.lblOwnerName.Location = New System.Drawing.Point(1300, 21)
+        Me.lblOwnerName.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblOwnerName.Name = "lblOwnerName"
-        Me.lblOwnerName.Size = New System.Drawing.Size(178, 19)
+        Me.lblOwnerName.Size = New System.Drawing.Size(221, 23)
         Me.lblOwnerName.TabIndex = 2
         Me.lblOwnerName.Text = "Welcome, Owner Username"
         '
@@ -77,9 +80,10 @@ Partial Class ownerfrm
         Me.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnLogout.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
         Me.btnLogout.ForeColor = System.Drawing.Color.White
-        Me.btnLogout.Location = New System.Drawing.Point(1159, 13)
+        Me.btnLogout.Location = New System.Drawing.Point(1545, 16)
+        Me.btnLogout.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.btnLogout.Name = "btnLogout"
-        Me.btnLogout.Size = New System.Drawing.Size(73, 26)
+        Me.btnLogout.Size = New System.Drawing.Size(97, 32)
         Me.btnLogout.TabIndex = 1
         Me.btnLogout.Text = "Logout"
         Me.btnLogout.UseVisualStyleBackColor = False
@@ -93,10 +97,27 @@ Partial Class ownerfrm
         Me.pnlSidebar.Controls.Add(Me.btnSalesAnalytics)
         Me.pnlSidebar.Controls.Add(Me.btnDashboard)
         Me.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left
-        Me.pnlSidebar.Location = New System.Drawing.Point(0, 52)
+        Me.pnlSidebar.Location = New System.Drawing.Point(0, 64)
+        Me.pnlSidebar.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.pnlSidebar.Name = "pnlSidebar"
-        Me.pnlSidebar.Size = New System.Drawing.Size(189, 497)
+        Me.pnlSidebar.Size = New System.Drawing.Size(252, 612)
         Me.pnlSidebar.TabIndex = 1
+        '
+        'Button1
+        '
+        Me.Button1.Dock = System.Windows.Forms.DockStyle.Top
+        Me.Button1.FlatAppearance.BorderSize = 0
+        Me.Button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.Button1.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
+        Me.Button1.ForeColor = System.Drawing.Color.White
+        Me.Button1.Location = New System.Drawing.Point(0, 398)
+        Me.Button1.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.Button1.Name = "Button1"
+        Me.Button1.Size = New System.Drawing.Size(252, 98)
+        Me.Button1.TabIndex = 4
+        Me.Button1.Text = "🧑‍💼 Admin Management"
+        Me.Button1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.Button1.UseVisualStyleBackColor = False
         '
         'btnMonitoring
         '
@@ -105,9 +126,10 @@ Partial Class ownerfrm
         Me.btnMonitoring.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnMonitoring.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
         Me.btnMonitoring.ForeColor = System.Drawing.Color.White
-        Me.btnMonitoring.Location = New System.Drawing.Point(0, 243)
+        Me.btnMonitoring.Location = New System.Drawing.Point(0, 300)
+        Me.btnMonitoring.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.btnMonitoring.Name = "btnMonitoring"
-        Me.btnMonitoring.Size = New System.Drawing.Size(189, 80)
+        Me.btnMonitoring.Size = New System.Drawing.Size(252, 98)
         Me.btnMonitoring.TabIndex = 3
         Me.btnMonitoring.Text = "👀  Monitoring (Read-Only)"
         Me.btnMonitoring.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -120,9 +142,10 @@ Partial Class ownerfrm
         Me.btnApprovals.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnApprovals.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
         Me.btnApprovals.ForeColor = System.Drawing.Color.White
-        Me.btnApprovals.Location = New System.Drawing.Point(0, 162)
+        Me.btnApprovals.Location = New System.Drawing.Point(0, 200)
+        Me.btnApprovals.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.btnApprovals.Name = "btnApprovals"
-        Me.btnApprovals.Size = New System.Drawing.Size(189, 81)
+        Me.btnApprovals.Size = New System.Drawing.Size(252, 100)
         Me.btnApprovals.TabIndex = 2
         Me.btnApprovals.Text = "✅  Approvals"
         Me.btnApprovals.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -135,9 +158,10 @@ Partial Class ownerfrm
         Me.btnSalesAnalytics.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnSalesAnalytics.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
         Me.btnSalesAnalytics.ForeColor = System.Drawing.Color.White
-        Me.btnSalesAnalytics.Location = New System.Drawing.Point(0, 81)
+        Me.btnSalesAnalytics.Location = New System.Drawing.Point(0, 100)
+        Me.btnSalesAnalytics.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.btnSalesAnalytics.Name = "btnSalesAnalytics"
-        Me.btnSalesAnalytics.Size = New System.Drawing.Size(189, 81)
+        Me.btnSalesAnalytics.Size = New System.Drawing.Size(252, 100)
         Me.btnSalesAnalytics.TabIndex = 1
         Me.btnSalesAnalytics.Text = "📊  Sales & Analytics"
         Me.btnSalesAnalytics.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -151,8 +175,9 @@ Partial Class ownerfrm
         Me.btnDashboard.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
         Me.btnDashboard.ForeColor = System.Drawing.Color.White
         Me.btnDashboard.Location = New System.Drawing.Point(0, 0)
+        Me.btnDashboard.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.btnDashboard.Name = "btnDashboard"
-        Me.btnDashboard.Size = New System.Drawing.Size(189, 81)
+        Me.btnDashboard.Size = New System.Drawing.Size(252, 100)
         Me.btnDashboard.TabIndex = 0
         Me.btnDashboard.Text = "🏠  Dashboard / Overview"
         Me.btnDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -162,36 +187,24 @@ Partial Class ownerfrm
         '
         Me.pnlMain.BackColor = System.Drawing.Color.FromArgb(CType(CType(240, Byte), Integer), CType(CType(240, Byte), Integer), CType(CType(245, Byte), Integer))
         Me.pnlMain.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnlMain.Location = New System.Drawing.Point(189, 52)
+        Me.pnlMain.Location = New System.Drawing.Point(252, 64)
+        Me.pnlMain.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.pnlMain.Name = "pnlMain"
-        Me.pnlMain.Size = New System.Drawing.Size(1056, 497)
+        Me.pnlMain.Size = New System.Drawing.Size(1408, 612)
         Me.pnlMain.TabIndex = 2
-        '
-        'Button1
-        '
-        Me.Button1.Dock = System.Windows.Forms.DockStyle.Top
-        Me.Button1.FlatAppearance.BorderSize = 0
-        Me.Button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.Button1.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
-        Me.Button1.ForeColor = System.Drawing.Color.White
-        Me.Button1.Location = New System.Drawing.Point(0, 323)
-        Me.Button1.Name = "Button1"
-        Me.Button1.Size = New System.Drawing.Size(189, 80)
-        Me.Button1.TabIndex = 4
-        Me.Button1.Text = "🧑‍💼 Admin Management"
-        Me.Button1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.Button1.UseVisualStyleBackColor = False
         '
         'ownerfrm
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 16.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.White
-        Me.ClientSize = New System.Drawing.Size(1245, 549)
+        Me.ClientSize = New System.Drawing.Size(1660, 676)
+        Me.ControlBox = False
         Me.Controls.Add(Me.pnlMain)
         Me.Controls.Add(Me.pnlSidebar)
         Me.Controls.Add(Me.pnlHeader)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
+        Me.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.MaximizeBox = False
         Me.Name = "ownerfrm"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen

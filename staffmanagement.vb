@@ -20,7 +20,7 @@ Public Class StaffManagement
     End Function
 
     Private Sub LoadStaffData()
-        Dim query As String = "SELECT UserID, Username, FullName, Status, DateCreated FROM users WHERE Role='Staff'"
+        Dim query As String = "SELECT UserID, Username, FullName, DateCreated FROM users WHERE Role='Staff'"
         dgvStaff.DataSource = GetDataTable(query)
         dgvStaff.ClearSelection()
         ClearInputs()

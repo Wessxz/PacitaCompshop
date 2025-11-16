@@ -2,14 +2,14 @@
 
 Public Class Pcmanagement
 
-    ' Form Load
+    ' === FORM LOAD ===
     Private Sub Pcmanagement_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         cmbPCStatus.SelectedIndex = 0
         LoadComputers()
         txtPCID.Enabled = False ' ID is auto-increment
     End Sub
 
-    ' Load computers into DataGridView
+    ' === LOAD COMPUTERS INTO DATAGRIDVIEW ===
     Private Sub LoadComputers()
         Try
             OpenConnection()
@@ -25,22 +25,20 @@ Public Class Pcmanagement
         End Try
     End Sub
 
-    ' Clear input fields
+    ' === CLEAR INPUT FIELDS ===
     Private Sub ClearFields()
         txtPCID.Clear()
         txtPCName.Clear()
         cmbPCStatus.SelectedIndex = 0
     End Sub
 
-    ' Add button
+    ' === ADD BUTTON ===
     Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
-        ' Validate input
         If txtPCName.Text.Trim() = "" Or cmbPCStatus.SelectedIndex = -1 Then
             MessageBox.Show("Please fill in all fields.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        ' Confirm add
         Dim confirm As DialogResult = MessageBox.Show("Are you sure you want to add this computer?", "Confirm Add", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
         If confirm = DialogResult.No Then Return
 
@@ -57,9 +55,21 @@ Public Class Pcmanagement
                 Return
             End If
 
-            ' Insert new record
-            Dim query As String = "INSERT INTO computers (ComputerName, Status) VALUES (@name, @status)"
-            cmd = New MySqlCommand(query, conn)
+            ' Prevent setting to Maintenance if currently active in sales
+            If cmbPCStatus.SelectedItem.ToString() = "Maintenance" Then
+                Dim sessionCheck As String = "SELECT COUNT(*) FROM sales WHERE ComputerID=(SELECT ComputerID FROM computers WHERE ComputerName=@name) AND EndTime IS NULL"
+                cmd = New MySqlCommand(sessionCheck, conn)
+                cmd.Parameters.AddWithValue("@name", txtPCName.Text)
+                Dim activeSessions As Integer = Convert.ToInt32(cmd.ExecuteScalar())
+                If activeSessions > 0 Then
+                    MessageBox.Show("This computer is currently in session and cannot be set to Maintenance.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+            End If
+
+            ' Insert computer
+            Dim insertQuery As String = "INSERT INTO computers (ComputerName, Status) VALUES (@name, @status)"
+            cmd = New MySqlCommand(insertQuery, conn)
             cmd.Parameters.AddWithValue("@name", txtPCName.Text)
             cmd.Parameters.AddWithValue("@status", cmbPCStatus.SelectedItem.ToString())
             cmd.ExecuteNonQuery()
@@ -75,26 +85,25 @@ Public Class Pcmanagement
         End Try
     End Sub
 
-    ' Update button
+    ' === UPDATE BUTTON ===
     Private Sub btnUpdate_Click(sender As Object, e As EventArgs) Handles btnUpdate.Click
-        ' Validate
         If txtPCID.Text = "" Then
             MessageBox.Show("Select a computer to update.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
+
         If txtPCName.Text.Trim() = "" Or cmbPCStatus.SelectedIndex = -1 Then
             MessageBox.Show("Please fill in all fields.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        ' Confirm update
         Dim confirm As DialogResult = MessageBox.Show("Are you sure you want to update this computer?", "Confirm Update", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
         If confirm = DialogResult.No Then Return
 
         Try
             OpenConnection()
 
-            ' Check for duplicate name (exclude current ID)
+            ' Check for duplicate name excluding current ID
             Dim checkQuery As String = "SELECT COUNT(*) FROM computers WHERE ComputerName=@name AND ComputerID<>@id"
             cmd = New MySqlCommand(checkQuery, conn)
             cmd.Parameters.AddWithValue("@name", txtPCName.Text)
@@ -105,12 +114,37 @@ Public Class Pcmanagement
                 Return
             End If
 
-            ' Update record
-            Dim query As String = "UPDATE computers SET ComputerName=@name, Status=@status WHERE ComputerID=@id"
-            cmd = New MySqlCommand(query, conn)
-            cmd.Parameters.AddWithValue("@id", txtPCID.Text)
+            ' Prevent setting to Maintenance if currently active in sales
+            If cmbPCStatus.SelectedItem.ToString() = "Maintenance" Then
+                Dim sessionCheck As String = "SELECT COUNT(*) FROM sales WHERE ComputerID=@id AND EndTime IS NULL"
+                cmd = New MySqlCommand(sessionCheck, conn)
+                cmd.Parameters.AddWithValue("@id", txtPCID.Text)
+                Dim activeSessions As Integer = Convert.ToInt32(cmd.ExecuteScalar())
+                If activeSessions > 0 Then
+                    MessageBox.Show("This computer is currently in session and cannot be set to Maintenance.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+            End If
+
+            ' Prevent setting to Available if currently Shutting Down
+            If cmbPCStatus.SelectedItem.ToString() = "Available" Then
+                Dim statusQuery As String = "SELECT Status FROM computers WHERE ComputerID=@id"
+                cmd = New MySqlCommand(statusQuery, conn)
+                cmd.Parameters.AddWithValue("@id", txtPCID.Text)
+                Dim currentStatus As String = Convert.ToString(cmd.ExecuteScalar())
+
+                If currentStatus = "Shutting Down" Then
+                    MessageBox.Show("This computer is currently Shutting Down and cannot be set to Available. You can set it to Maintenance instead.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+            End If
+
+            ' Update computer
+            Dim updateQuery As String = "UPDATE computers SET ComputerName=@name, Status=@status WHERE ComputerID=@id"
+            cmd = New MySqlCommand(updateQuery, conn)
             cmd.Parameters.AddWithValue("@name", txtPCName.Text)
             cmd.Parameters.AddWithValue("@status", cmbPCStatus.SelectedItem.ToString())
+            cmd.Parameters.AddWithValue("@id", txtPCID.Text)
             cmd.ExecuteNonQuery()
 
             MessageBox.Show("Computer updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -124,45 +158,32 @@ Public Class Pcmanagement
         End Try
     End Sub
 
-    ' Delete button
+    ' === DELETE BUTTON ===
     Private Sub btnDelete_Click(sender As Object, e As EventArgs) Handles btnDelete.Click
-        ' Validate selection
         If txtPCID.Text = "" Then
             MessageBox.Show("Select a computer to delete.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        ' Check if computer is in use or linked
+        Dim confirm As DialogResult = MessageBox.Show("Are you sure you want to delete this computer?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+        If confirm = DialogResult.No Then Return
+
         Try
             OpenConnection()
 
-            ' Check if computer is in use in sales
-            Dim salesCheck As String = "SELECT COUNT(*) FROM sales WHERE ComputerID=@id AND PaymentStatus='Unpaid'"
-            cmd = New MySqlCommand(salesCheck, conn)
+            ' Check if computer is in an active session
+            Dim sessionCheck As String = "SELECT COUNT(*) FROM sales WHERE ComputerID=@id AND EndTime IS NULL"
+            cmd = New MySqlCommand(sessionCheck, conn)
             cmd.Parameters.AddWithValue("@id", txtPCID.Text)
-            Dim inSales As Integer = Convert.ToInt32(cmd.ExecuteScalar())
-            If inSales > 0 Then
-                MessageBox.Show("Cannot delete: This computer has active sales.", "Delete Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Dim activeSessions As Integer = Convert.ToInt32(cmd.ExecuteScalar())
+            If activeSessions > 0 Then
+                MessageBox.Show("This computer is currently in session and cannot be deleted.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
 
-            ' Check if computer is linked in replacements
-            Dim replaceCheck As String = "SELECT COUNT(*) FROM replacements WHERE ComputerID=@id AND Status<>'Completed'"
-            cmd = New MySqlCommand(replaceCheck, conn)
-            cmd.Parameters.AddWithValue("@id", txtPCID.Text)
-            Dim inReplacement As Integer = Convert.ToInt32(cmd.ExecuteScalar())
-            If inReplacement > 0 Then
-                MessageBox.Show("Cannot delete: This computer is linked to replacement requests.", "Delete Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                Return
-            End If
-
-            ' Confirm delete
-            Dim confirm As DialogResult = MessageBox.Show("Are you sure you want to delete this computer?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
-            If confirm = DialogResult.No Then Return
-
-            ' Delete record
-            Dim query As String = "DELETE FROM computers WHERE ComputerID=@id"
-            cmd = New MySqlCommand(query, conn)
+            ' Delete
+            Dim deleteQuery As String = "DELETE FROM computers WHERE ComputerID=@id"
+            cmd = New MySqlCommand(deleteQuery, conn)
             cmd.Parameters.AddWithValue("@id", txtPCID.Text)
             cmd.ExecuteNonQuery()
 
@@ -177,7 +198,7 @@ Public Class Pcmanagement
         End Try
     End Sub
 
-    ' DataGridView row click to load data
+    ' === DATAGRIDVIEW ROW CLICK ===
     Private Sub dgvPC_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvPC.CellClick
         If e.RowIndex >= 0 Then
             Dim row As DataGridViewRow = dgvPC.Rows(e.RowIndex)

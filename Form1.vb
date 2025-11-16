@@ -15,43 +15,53 @@ Public Class Form1
         Try
             OpenConnection()
 
-            ' Authenticate user
             Dim query As String = "SELECT * FROM users WHERE Username=@user AND Password=@pass"
             cmd = New MySqlCommand(query, conn)
-            cmd.Parameters.AddWithValue("@user", txtUsername.Text)
-            cmd.Parameters.AddWithValue("@pass", txtPassword.Text)
+            cmd.Parameters.AddWithValue("@user", txtUsername.Text.Trim)
+            cmd.Parameters.AddWithValue("@pass", txtPassword.Text.Trim)
             dr = cmd.ExecuteReader()
 
             If dr.Read() Then
-                ' ✅ Store global login info
-                LoggedInUserID = dr("UserID")
-                LoggedInUserRole = dr("Role").ToString()
-                LoggedInFullName = dr("FullName").ToString()
+                Dim userID As Integer = dr("UserID")
+                Dim fullName As String = dr("FullName").ToString()
+                Dim role As String = dr("Role").ToString().Trim() ' ✅ make sure we read role correctly
+                Dim status As String = dr("Status").ToString()
+                dr.Close()
 
-                dr.Close() ' Close reader before next command
+                ' === Prevent duplicate login ===
+                If status = "Active" Then
+                    MessageBox.Show("This account is already logged in from another device.", "Active Session", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    CloseConnection()
+                    Return
+                End If
 
-                ' ✅ Set Status = Active
+                ' === Update status to Active ===
                 cmd = New MySqlCommand("UPDATE users SET `Status`='Active' WHERE UserID=@id", conn)
-                cmd.Parameters.AddWithValue("@id", LoggedInUserID)
+                cmd.Parameters.AddWithValue("@id", userID)
                 cmd.ExecuteNonQuery()
 
-                ' ✅ Create staff session if role is staff
-                If LoggedInUserRole.ToLower() = "staff" Then
+                ' === If Staff, create a staff session only ===
+                If role.ToLower() = "staff" Then
                     cmd = New MySqlCommand("
-                        INSERT INTO staff_sessions (UserID, ComputerID, LoginTime)
-                        VALUES (@userID, @computerID, NOW())", conn)
-                    cmd.Parameters.AddWithValue("@userID", LoggedInUserID)
-                    cmd.Parameters.AddWithValue("@computerID", DBNull.Value) ' or CurrentComputerID if tracking PC
+                    INSERT INTO staff_sessions (UserID, ComputerID, LoginTime)
+                    VALUES (@userID, @computerID, NOW())", conn)
+                    cmd.Parameters.AddWithValue("@userID", userID)
+                    cmd.Parameters.AddWithValue("@computerID", DBNull.Value)
                     cmd.ExecuteNonQuery()
                 End If
 
-                ' ✅ Log login activity
-                LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Login", "User logged in")
+                ' === Log activity ===
+                LogActivity(userID, fullName, role, "Login", "User logged in")
 
-                MessageBox.Show("Welcome, " & LoggedInFullName & " (" & LoggedInUserRole & ")!", "Login Successful", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                ' === Save to globals ===
+                LoggedInUserID = userID
+                LoggedInUserRole = role
+                LoggedInFullName = fullName
 
-                ' ✅ Redirect based on role
-                Select Case LoggedInUserRole.ToLower()
+                ' === Open form by role ===
+                MessageBox.Show($"Welcome, {fullName} ({role})!", "Login Successful", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+                Select Case role.ToLower()
                     Case "owner"
                         Dim ownerForm As New ownerfrm()
                         ownerForm.Show()
@@ -62,9 +72,14 @@ Public Class Form1
                         Dim staffForm As New StaffFrm()
                         staffForm.Show()
                         AddHandler staffForm.FormClosing, AddressOf StaffForm_Closing
+                    Case Else
+                        MessageBox.Show("Unrecognized role. Please check your database entry.", "Role Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        CloseConnection()
+                        Return
                 End Select
 
                 Me.Hide()
+
             Else
                 dr.Close()
                 MessageBox.Show("Invalid username or password!", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -76,6 +91,7 @@ Public Class Form1
             CloseConnection()
         End Try
     End Sub
+
 
     ' ====== Logout function ======
     Private Sub Logout()

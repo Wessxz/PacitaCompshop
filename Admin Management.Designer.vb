@@ -67,7 +67,7 @@ Partial Class Admin_Management
         Me.lblTitle.ForeColor = System.Drawing.Color.White
         Me.lblTitle.Location = New System.Drawing.Point(20, 20)
         Me.lblTitle.Name = "lblTitle"
-        Me.lblTitle.Size = New System.Drawing.Size(372, 32)
+        Me.lblTitle.Size = New System.Drawing.Size(467, 41)
         Me.lblTitle.TabIndex = 0
         Me.lblTitle.Text = "Admin Management — My Shop"
         '
@@ -90,10 +90,11 @@ Partial Class Admin_Management
         Me.dgvAdmins.BackgroundColor = System.Drawing.Color.White
         Me.dgvAdmins.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvAdmins.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.dgvAdmins.Location = New System.Drawing.Point(20, 260)
+        Me.dgvAdmins.Location = New System.Drawing.Point(20, 254)
         Me.dgvAdmins.Name = "dgvAdmins"
         Me.dgvAdmins.ReadOnly = True
-        Me.dgvAdmins.Size = New System.Drawing.Size(1240, 370)
+        Me.dgvAdmins.RowHeadersWidth = 51
+        Me.dgvAdmins.Size = New System.Drawing.Size(1240, 376)
         Me.dgvAdmins.TabIndex = 0
         '
         'pnlInputs
@@ -118,7 +119,7 @@ Partial Class Admin_Management
         Me.pnlInputs.Location = New System.Drawing.Point(20, 20)
         Me.pnlInputs.Name = "pnlInputs"
         Me.pnlInputs.Padding = New System.Windows.Forms.Padding(20)
-        Me.pnlInputs.Size = New System.Drawing.Size(1240, 240)
+        Me.pnlInputs.Size = New System.Drawing.Size(1240, 234)
         Me.pnlInputs.TabIndex = 1
         '
         'lblID
@@ -134,7 +135,7 @@ Partial Class Admin_Management
         Me.txtID.Location = New System.Drawing.Point(120, 10)
         Me.txtID.Name = "txtID"
         Me.txtID.ReadOnly = True
-        Me.txtID.Size = New System.Drawing.Size(200, 20)
+        Me.txtID.Size = New System.Drawing.Size(200, 22)
         Me.txtID.TabIndex = 1
         '
         'lblUsername
@@ -149,7 +150,7 @@ Partial Class Admin_Management
         '
         Me.txtUsername.Location = New System.Drawing.Point(120, 50)
         Me.txtUsername.Name = "txtUsername"
-        Me.txtUsername.Size = New System.Drawing.Size(200, 20)
+        Me.txtUsername.Size = New System.Drawing.Size(200, 22)
         Me.txtUsername.TabIndex = 3
         '
         'lblFullName
@@ -164,7 +165,7 @@ Partial Class Admin_Management
         '
         Me.txtFullName.Location = New System.Drawing.Point(120, 90)
         Me.txtFullName.Name = "txtFullName"
-        Me.txtFullName.Size = New System.Drawing.Size(200, 20)
+        Me.txtFullName.Size = New System.Drawing.Size(200, 22)
         Me.txtFullName.TabIndex = 5
         '
         'lblRole
@@ -180,7 +181,7 @@ Partial Class Admin_Management
         Me.cmbRole.Items.AddRange(New Object() {"Admin", "Staff", "Owner"})
         Me.cmbRole.Location = New System.Drawing.Point(120, 130)
         Me.cmbRole.Name = "cmbRole"
-        Me.cmbRole.Size = New System.Drawing.Size(200, 21)
+        Me.cmbRole.Size = New System.Drawing.Size(200, 24)
         Me.cmbRole.TabIndex = 7
         Me.cmbRole.UseWaitCursor = True
         '
@@ -196,7 +197,7 @@ Partial Class Admin_Management
         '
         Me.txtPassword.Location = New System.Drawing.Point(120, 170)
         Me.txtPassword.Name = "txtPassword"
-        Me.txtPassword.Size = New System.Drawing.Size(200, 20)
+        Me.txtPassword.Size = New System.Drawing.Size(200, 22)
         Me.txtPassword.TabIndex = 9
         Me.txtPassword.UseSystemPasswordChar = True
         '

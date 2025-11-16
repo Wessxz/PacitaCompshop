@@ -89,6 +89,7 @@ Public Class frmBillingRequest
     '============================
     Private Sub CheckApprovalStatus()
         Try
+            ' 🔹 Make sure the connection is open
             OpenConnection()
 
             Dim query As String = "
@@ -100,54 +101,70 @@ Public Class frmBillingRequest
 
             Dim dt As New DataTable()
             Using cmd As New MySqlCommand(query, conn)
-                Dim da As New MySqlDataAdapter(cmd)
-                da.Fill(dt)
+                Using da As New MySqlDataAdapter(cmd)
+                    da.Fill(dt)
+                End Using
             End Using
 
-            For Each row As DataRow In dt.Rows
-                Dim approvalID As Integer = row("ApprovalID")
-                Dim requestID As Integer = row("RequestID")
-                Dim requestType As String = row("RequestType")
-                Dim remarks As String = If(IsDBNull(row("Remarks")), "", row("Remarks"))
-                Dim approvalStatus As String = row("ApprovalStatus").ToString()
+            ' 🔹 Only process if there are unseen approvals
+            If dt.Rows.Count > 0 Then
+                For Each row As DataRow In dt.Rows
+                    Dim approvalID As Integer = row("ApprovalID")
+                    Dim requestID As Integer = row("RequestID")
+                    Dim requestType As String = row("RequestType").ToString()
+                    Dim remarks As String = If(IsDBNull(row("Remarks")), "", row("Remarks"))
+                    Dim approvalStatus As String = row("ApprovalStatus").ToString()
 
-                ' Update table status accordingly
-                Dim updateQuery As String = ""
-                If requestType = "Billing" Then
-                    updateQuery = "UPDATE billing SET Status=@Status, ApprovedBy=@ApprovedBy WHERE BillID=@ID"
-                ElseIf requestType = "Replacement" Then
-                    updateQuery = "UPDATE replacements SET Status=@Status, ApprovedBy=@ApprovedBy WHERE ReplacementID=@ID"
-                End If
+                    ' 🔹 Determine update query
+                    Dim updateQuery As String = ""
+                    If requestType = "Billing" Then
+                        updateQuery = "UPDATE billing SET Status=@Status, ApprovedBy=@ApprovedBy WHERE BillID=@ID"
+                    ElseIf requestType = "Replacement" Then
+                        updateQuery = "UPDATE replacements SET Status=@Status, ApprovedBy=@ApprovedBy WHERE ReplacementID=@ID"
+                    End If
 
-                Using cmdUpdate As New MySqlCommand(updateQuery, conn)
-                    cmdUpdate.Parameters.AddWithValue("@Status", If(approvalStatus = "Approved", "Paid", "Rejected"))
-                    cmdUpdate.Parameters.AddWithValue("@ApprovedBy", LoggedInUserID)
-                    cmdUpdate.Parameters.AddWithValue("@ID", requestID)
-                    cmdUpdate.ExecuteNonQuery()
-                End Using
+                    ' 🔹 Make sure connection is still open before executing update
+                    If conn.State <> ConnectionState.Open Then
+                        OpenConnection()
+                    End If
 
-                ' ✅ Log the activity
-                LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole,
-                        If(approvalStatus = "Approved", "Approved Request", "Rejected Request"),
-                        $"Your {requestType} request (ID {requestID}) has been {approvalStatus}. Remarks: {remarks}")
+                    Using cmdUpdate As New MySqlCommand(updateQuery, conn)
+                        cmdUpdate.Parameters.AddWithValue("@Status", If(approvalStatus = "Approved", "Paid", "Rejected"))
+                        cmdUpdate.Parameters.AddWithValue("@ApprovedBy", LoggedInUserID)
+                        cmdUpdate.Parameters.AddWithValue("@ID", requestID)
+                        cmdUpdate.ExecuteNonQuery()
+                    End Using
 
-                ' Show message only once
-                MessageBox.Show($"Your {requestType} request (ID {requestID}) has been {approvalStatus}." & vbCrLf &
-                            $"Remarks: {remarks}", "Request Update", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    ' 🔹 Log the activity
+                    LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole,
+                            If(approvalStatus = "Approved", "Approved Request", "Rejected Request"),
+                            $"Your {requestType} request (ID {requestID}) has been {approvalStatus}. Remarks: {remarks}")
 
-                ' Mark as seen
-                Using cmdSeen As New MySqlCommand("UPDATE approvals SET IsSeen=1 WHERE ApprovalID=@ApprovalID", conn)
-                    cmdSeen.Parameters.AddWithValue("@ApprovalID", approvalID)
-                    cmdSeen.ExecuteNonQuery()
-                End Using
-            Next
+                    ' 🔹 Show user message
+                    MessageBox.Show($"Your {requestType} request (ID {requestID}) has been {approvalStatus}." & vbCrLf &
+                                $"Remarks: {remarks}", "Request Update", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+                    ' 🔹 Mark as seen
+                    If conn.State <> ConnectionState.Open Then
+                        OpenConnection()
+                    End If
+
+                    Using cmdSeen As New MySqlCommand("UPDATE approvals SET IsSeen=1 WHERE ApprovalID=@ApprovalID", conn)
+                        cmdSeen.Parameters.AddWithValue("@ApprovalID", approvalID)
+                        cmdSeen.ExecuteNonQuery()
+                    End Using
+                Next
+            End If
 
         Catch ex As Exception
             MessageBox.Show("Error checking approvals: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+
         Finally
+            ' 🔹 Ensure connection is closed only once at the end
             CloseConnection()
         End Try
     End Sub
+
 
 
     Private Sub pnlSide_Paint(sender As Object, e As PaintEventArgs) Handles pnlSide.Paint

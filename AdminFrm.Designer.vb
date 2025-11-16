@@ -37,7 +37,7 @@ Partial Class AdminFrm
         Me.pnlSidebar.Controls.Add(Me.lblLogo)
         Me.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left
         Me.pnlSidebar.Location = New System.Drawing.Point(0, 0)
-        Me.pnlSidebar.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.pnlSidebar.Margin = New System.Windows.Forms.Padding(4)
         Me.pnlSidebar.Name = "pnlSidebar"
         Me.pnlSidebar.Size = New System.Drawing.Size(240, 897)
         Me.pnlSidebar.TabIndex = 0
@@ -49,7 +49,7 @@ Partial Class AdminFrm
         Me.btnLogout.Font = New System.Drawing.Font("Segoe UI Semibold", 12.0!)
         Me.btnLogout.ForeColor = System.Drawing.Color.White
         Me.btnLogout.Location = New System.Drawing.Point(0, 800)
-        Me.btnLogout.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnLogout.Margin = New System.Windows.Forms.Padding(4)
         Me.btnLogout.Name = "btnLogout"
         Me.btnLogout.Size = New System.Drawing.Size(240, 74)
         Me.btnLogout.TabIndex = 3
@@ -63,7 +63,7 @@ Partial Class AdminFrm
         Me.btnMonitoring.Font = New System.Drawing.Font("Segoe UI Semibold", 12.0!)
         Me.btnMonitoring.ForeColor = System.Drawing.Color.White
         Me.btnMonitoring.Location = New System.Drawing.Point(0, 279)
-        Me.btnMonitoring.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnMonitoring.Margin = New System.Windows.Forms.Padding(4)
         Me.btnMonitoring.Name = "btnMonitoring"
         Me.btnMonitoring.Size = New System.Drawing.Size(240, 74)
         Me.btnMonitoring.TabIndex = 2
@@ -78,7 +78,7 @@ Partial Class AdminFrm
         Me.btnPCManagement.Font = New System.Drawing.Font("Segoe UI Semibold", 12.0!)
         Me.btnPCManagement.ForeColor = System.Drawing.Color.White
         Me.btnPCManagement.Location = New System.Drawing.Point(0, 197)
-        Me.btnPCManagement.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnPCManagement.Margin = New System.Windows.Forms.Padding(4)
         Me.btnPCManagement.Name = "btnPCManagement"
         Me.btnPCManagement.Size = New System.Drawing.Size(240, 74)
         Me.btnPCManagement.TabIndex = 1
@@ -93,7 +93,7 @@ Partial Class AdminFrm
         Me.btnStaffManagement.Font = New System.Drawing.Font("Segoe UI Semibold", 12.0!)
         Me.btnStaffManagement.ForeColor = System.Drawing.Color.White
         Me.btnStaffManagement.Location = New System.Drawing.Point(0, 123)
-        Me.btnStaffManagement.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnStaffManagement.Margin = New System.Windows.Forms.Padding(4)
         Me.btnStaffManagement.Name = "btnStaffManagement"
         Me.btnStaffManagement.Size = New System.Drawing.Size(240, 74)
         Me.btnStaffManagement.TabIndex = 0
@@ -118,7 +118,7 @@ Partial Class AdminFrm
         Me.pnlMain.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(247, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.pnlMain.Dock = System.Windows.Forms.DockStyle.Fill
         Me.pnlMain.Location = New System.Drawing.Point(240, 0)
-        Me.pnlMain.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.pnlMain.Margin = New System.Windows.Forms.Padding(4)
         Me.pnlMain.Name = "pnlMain"
         Me.pnlMain.Size = New System.Drawing.Size(1439, 897)
         Me.pnlMain.TabIndex = 2
@@ -129,10 +129,11 @@ Partial Class AdminFrm
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.White
         Me.ClientSize = New System.Drawing.Size(1679, 897)
+        Me.ControlBox = False
         Me.Controls.Add(Me.pnlMain)
         Me.Controls.Add(Me.pnlSidebar)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
-        Me.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.Margin = New System.Windows.Forms.Padding(4)
         Me.Name = "AdminFrm"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
         Me.Text = "Admin Dashboard - Pacita Computer Shop"

@@ -103,7 +103,7 @@ Public Class sessionfrm
         End Try
     End Sub
 
-    ' ====== SELECT PC ======
+    ' ====== PC BUTTON CLICK ======
     Private Sub PC_Click(sender As Object, e As EventArgs)
         Dim btn As Button = TryCast(sender, Button)
         If btn Is Nothing Then Return
@@ -114,30 +114,40 @@ Public Class sessionfrm
         lblPCName.Text = "PC Name: " & SelectedPCName
         lblStatus.Text = "Status: " & If(PCStatus.ContainsKey(SelectedPCID), PCStatus(SelectedPCID), "Unknown")
 
-        ' Disable session buttons if shutting down
         Dim currentStatus As String = PCStatus(SelectedPCID)
-        btnStart.Enabled = (currentStatus <> "In Use" AndAlso currentStatus <> "Shutting Down")
-        btnShutdown.Enabled = (currentStatus <> "Shutting Down")
-        btnSendMsg.Enabled = (currentStatus <> "Shutting Down")
+
+        ' 🛑 Validation: Maintenance PCs can only be managed by Admins
+        If currentStatus = "Maintenance" AndAlso LoggedInUserRole <> "Admin" Then
+            btnStart.Enabled = False
+            btnOpenPC.Enabled = False
+            btnEnd.Enabled = False
+            btnShutdown.Enabled = False
+            btnAddMinutes.Enabled = False
+            MessageBox.Show("This PC is under Maintenance. Only Admins can manage it.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        Else
+            btnStart.Enabled = (currentStatus <> "In Use" AndAlso currentStatus <> "Shutting Down")
+            btnOpenPC.Enabled = True
+            btnEnd.Enabled = True
+            btnShutdown.Enabled = (currentStatus <> "Shutting Down")
+            btnSendMsg.Enabled = (currentStatus <> "Shutting Down")
+        End If
 
         UpdateTimerLabel(SelectedPCID)
     End Sub
 
-    ' ====== VALIDATION FUNCTION ======
+    ' ====== VALIDATE AMOUNT ======
     Private Function ValidateAmount(amount As Decimal, Optional currentAmount As Decimal = 0D) As Boolean
         Dim maxAmount As Decimal = 500D
-        Dim minAmount As Decimal = 10D
+        Dim minAmount As Decimal = 1D
 
         If amount <= 0 Then
             MessageBox.Show("Amount must be greater than zero.")
             Return False
         End If
-
         If amount < minAmount Then
             MessageBox.Show($"Minimum amount is ₱{minAmount}.")
             Return False
         End If
-
         If (currentAmount + amount) > maxAmount Then
             MessageBox.Show($"Total session amount cannot exceed ₱{maxAmount}.")
             Return False
@@ -153,6 +163,11 @@ Public Class sessionfrm
             Return
         End If
 
+        If PCStatus(SelectedPCID) = "Maintenance" Then
+            MessageBox.Show("This PC is under maintenance and cannot start a session.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
         If PCStatus(SelectedPCID) = "Shutting Down" Then
             MessageBox.Show("Cannot start session: PC is shutting down.")
             Return
@@ -161,7 +176,6 @@ Public Class sessionfrm
         sessionTimer.Stop()
         Try
             OpenConnection()
-            ' Check active session
             Dim checkQuery As String = "SELECT COUNT(*) FROM sales WHERE ComputerID=@PCID AND PaymentStatus='Unpaid'"
             Using cmd As New MySqlCommand(checkQuery, conn)
                 cmd.Parameters.AddWithValue("@PCID", SelectedPCID)
@@ -182,9 +196,7 @@ Public Class sessionfrm
 
             If sessionType = "Fixed" Then
                 Dim fixedAmount As Decimal
-                If Not Decimal.TryParse(txtSales.Text, fixedAmount) OrElse Not ValidateAmount(fixedAmount) Then
-                    Return
-                End If
+                If Not Decimal.TryParse(txtSales.Text, fixedAmount) OrElse Not ValidateAmount(fixedAmount) Then Return
 
                 insertQuery = "INSERT INTO sales (ComputerID, UserID, StartTime, RatePerHour, TotalAmount, PaymentStatus, EndTime) " &
                               "VALUES (@ComputerID,@UserID,@StartTime,@RatePerHour,@TotalAmount,'Unpaid',DATE_ADD(@StartTime, INTERVAL @Minutes MINUTE))"
@@ -209,13 +221,11 @@ Public Class sessionfrm
                 End Using
             End If
 
-            ' Update PC status
             Using cmdPC As New MySqlCommand("UPDATE computers SET Status='In Use' WHERE ComputerID=@PCID", conn)
                 cmdPC.Parameters.AddWithValue("@PCID", SelectedPCID)
                 cmdPC.ExecuteNonQuery()
             End Using
 
-            ' ✅ Log activity
             LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Start Session", $"Started session on {SelectedPCName}")
 
             MessageBox.Show("Session started for " & SelectedPCName)
@@ -232,6 +242,11 @@ Public Class sessionfrm
     Private Sub btnEnd_Click(sender As Object, e As EventArgs) Handles btnEnd.Click
         If SelectedPCID = -1 Then
             MessageBox.Show("Please select a PC first.")
+            Return
+        End If
+
+        If PCStatus(SelectedPCID) = "Maintenance" Then
+            MessageBox.Show("Cannot end session. This PC is under maintenance.")
             Return
         End If
 
@@ -257,7 +272,6 @@ Public Class sessionfrm
                 End Using
             End Using
 
-            ' Confirm Fixed session
             If totalAmount > 0 Then
                 Dim input = InputBox("This is a Fixed session. Type 'CONFIRM' to end this session.", "Confirm End Fixed Session")
                 If input.ToUpper() <> "CONFIRM" Then
@@ -270,10 +284,8 @@ Public Class sessionfrm
                 End If
             End If
 
-            ' Calculate final amount
             Dim finalAmount As Decimal = If(totalAmount > 0, totalAmount, Math.Round((DateTime.Now - startTime).TotalHours * ratePerHour, 2))
 
-            ' Update sale
             Using cmdUpdate As New MySqlCommand("UPDATE sales SET EndTime=@EndTime, TotalAmount=@TotalAmount, PaymentStatus='Paid' WHERE SaleID=@SaleID", conn)
                 cmdUpdate.Parameters.AddWithValue("@EndTime", DateTime.Now)
                 cmdUpdate.Parameters.AddWithValue("@TotalAmount", finalAmount)
@@ -281,13 +293,11 @@ Public Class sessionfrm
                 cmdUpdate.ExecuteNonQuery()
             End Using
 
-            ' Update PC status
             Using cmdPC As New MySqlCommand("UPDATE computers SET Status='Available' WHERE ComputerID=@PCID", conn)
                 cmdPC.Parameters.AddWithValue("@PCID", SelectedPCID)
                 cmdPC.ExecuteNonQuery()
             End Using
 
-            ' ✅ Log activity
             LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "End Session", $"Ended session on {SelectedPCName}. Total: ₱{finalAmount:F2}")
 
             MessageBox.Show($"Session ended. Total Amount: ₱{finalAmount:F2}")
@@ -307,7 +317,11 @@ Public Class sessionfrm
             Return
         End If
 
-        ' Check Fixed session
+        If PCStatus(SelectedPCID) = "Maintenance" Then
+            MessageBox.Show("Cannot add minutes. This PC is under maintenance.")
+            Return
+        End If
+
         Dim isFixed As Boolean = False
         Try
             OpenConnection()
@@ -331,7 +345,6 @@ Public Class sessionfrm
             Return
         End If
 
-        ' Get current amount
         Dim currentAmount As Decimal = 0D
         Try
             OpenConnection()
@@ -360,7 +373,6 @@ Public Class sessionfrm
                 cmdUpdate.ExecuteNonQuery()
             End Using
 
-            ' ✅ Log activity
             LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Add Amount", $"Added ₱{extraAmount:F2} to session on {SelectedPCName}")
 
             MessageBox.Show($"Added ₱{extraAmount:F2} to the session. Total amount: ₱{currentAmount + extraAmount:F2}")
@@ -380,6 +392,11 @@ Public Class sessionfrm
             Return
         End If
 
+        If PCStatus(SelectedPCID) = "Maintenance" Then
+            MessageBox.Show("Cannot shutdown a PC under maintenance.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
         If PCStatus.ContainsKey(SelectedPCID) AndAlso PCStatus(SelectedPCID) = "In Use" Then
             MessageBox.Show($"{SelectedPCName} is currently in use and cannot be shutdown.", "Cannot Shutdown", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
@@ -391,22 +408,19 @@ Public Class sessionfrm
         Try
             OpenConnection()
 
-            ' Insert shutdown command
             Using cmd As New MySqlCommand("INSERT INTO commands (PCID, CommandType, Executed) VALUES (@PCID, 'shutdown', 0)", conn)
                 cmd.Parameters.AddWithValue("@PCID", SelectedPCID)
                 cmd.ExecuteNonQuery()
             End Using
 
-            ' Update PC status
-            Using cmdPC As New MySqlCommand("UPDATE computers SET Status='Shutting Down' WHERE ComputerID=@PCID", conn)
-                cmdPC.Parameters.AddWithValue("@PCID", SelectedPCID)
-                cmdPC.ExecuteNonQuery()
+            Using cmdUpdate As New MySqlCommand("UPDATE computers SET Status='Shutting Down' WHERE ComputerID=@PCID", conn)
+                cmdUpdate.Parameters.AddWithValue("@PCID", SelectedPCID)
+                cmdUpdate.ExecuteNonQuery()
             End Using
 
-            ' ✅ Log activity
-            LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Shutdown PC", $"Sent shutdown command to {SelectedPCName}")
+            LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Shutdown", $"Sent shutdown command to {SelectedPCName}")
 
-            MessageBox.Show($"{SelectedPCName} will shutdown shortly (command sent).")
+            MessageBox.Show($"Shutdown command sent to {SelectedPCName}.")
             LoadComputers()
         Catch ex As Exception
             MessageBox.Show("Error sending shutdown command: " & ex.Message)
@@ -415,52 +429,82 @@ Public Class sessionfrm
         End Try
     End Sub
 
-    ' ====== OPEN PC ======
-    Private Sub btnOpenPC_Click(sender As Object, e As EventArgs) Handles btnOpenPC.Click
-        If SelectedPCID = -1 Then
-            MessageBox.Show("Please select a PC first.")
-            Return
+    ' ====== TIMER ======
+    Private Sub sessionTimer_Tick(sender As Object, e As EventArgs) Handles sessionTimer.Tick
+        If SelectedPCID <> -1 Then
+            UpdateTimerLabel(SelectedPCID)
+
+            ' ====== AUTO END FIXED SESSION ======
+            Try
+                OpenConnection()
+                Dim query As String = "
+                SELECT SaleID, StartTime, TotalAmount 
+                FROM sales 
+                WHERE ComputerID=@PCID AND PaymentStatus='Unpaid' AND TotalAmount>0
+                ORDER BY StartTime DESC LIMIT 1
+            "
+                Using cmd As New MySqlCommand(query, conn)
+                    cmd.Parameters.AddWithValue("@PCID", SelectedPCID)
+                    Using dr As MySqlDataReader = cmd.ExecuteReader()
+                        If dr.Read() Then
+                            Dim saleID As Integer = dr("SaleID")
+                            Dim startTime As DateTime = dr("StartTime")
+                            Dim totalAmount As Decimal = CDec(dr("TotalAmount"))
+                            Dim elapsed As TimeSpan = DateTime.Now - startTime
+                            Dim sessionMinutes As Double = (totalAmount / ratePerHour) * 60
+
+                            If elapsed.TotalMinutes >= sessionMinutes Then
+                                ' End session automatically
+                                dr.Close() ' Close reader before running update
+                                Dim finalAmount As Decimal = totalAmount
+                                Using cmdUpdate As New MySqlCommand("UPDATE sales SET EndTime=@EndTime, PaymentStatus='Paid' WHERE SaleID=@SaleID", conn)
+                                    cmdUpdate.Parameters.AddWithValue("@EndTime", DateTime.Now)
+                                    cmdUpdate.Parameters.AddWithValue("@SaleID", saleID)
+                                    cmdUpdate.ExecuteNonQuery()
+                                End Using
+
+                                Using cmdPC As New MySqlCommand("UPDATE computers SET Status='Available' WHERE ComputerID=@PCID", conn)
+                                    cmdPC.Parameters.AddWithValue("@PCID", SelectedPCID)
+                                    cmdPC.ExecuteNonQuery()
+                                End Using
+
+                                LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Auto End Fixed Session", $"Fixed session on {SelectedPCName} ended automatically. Total: ₱{finalAmount:F2}")
+                                MessageBox.Show($"Fixed session on {SelectedPCName} ended automatically. Total: ₱{finalAmount:F2}")
+
+                                LoadComputers()
+                            End If
+                        End If
+                    End Using
+                End Using
+            Catch ex As Exception
+                ' Optional: handle exceptions silently or log
+            Finally
+                CloseConnection()
+            End Try
         End If
-        If PCStatus(SelectedPCID) = "Available" Then
-            MessageBox.Show("The pc is already open .", "Already Available", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-            Return
+
+        ' Refresh computer buttons every 5 seconds
+        If DateTime.Now.Subtract(lastComputerLoad).TotalSeconds >= 5 Then
+            LoadComputers()
         End If
-        If PCStatus.ContainsKey(SelectedPCID) AndAlso PCStatus(SelectedPCID) = "In Use" Then
-            MessageBox.Show("This PC is already in use.")
-            Return
-        End If
-
-        Try
-            OpenConnection()
-            Using cmd As New MySqlCommand("INSERT INTO commands (PCID, CommandType, Executed) VALUES (@PCID, 'start_session', 0)", conn)
-                cmd.Parameters.AddWithValue("@PCID", SelectedPCID)
-                cmd.ExecuteNonQuery()
-            End Using
-
-            PCStatus(SelectedPCID) = "In Use"
-            Using cmd As New MySqlCommand("UPDATE computers SET Status = 'Available' WHERE ComputerID = @PCID", conn)
-                cmd.Parameters.AddWithValue("@PCID", SelectedPCID)
-                cmd.ExecuteNonQuery()
-            End Using
-
-            ' ✅ Log activity
-            LogActivity(LoggedInUserID, LoggedInFullName, LoggedInUserRole, "Open PC", $"Opened {SelectedPCName}")
-
-            MessageBox.Show("PC session started successfully!")
-        Catch ex As Exception
-            MessageBox.Show("Error starting PC session: " & ex.Message)
-        Finally
-            CloseConnection()
-        End Try
     End Sub
+
 
     ' ====== UPDATE TIMER LABEL ======
     Private Sub UpdateTimerLabel(pcID As Integer)
         Try
             OpenConnection()
-            Dim query As String = "SELECT StartTime, TotalAmount FROM sales WHERE ComputerID=@PCID AND PaymentStatus='Unpaid' ORDER BY StartTime DESC LIMIT 1"
+
+            Dim query As String = "
+                SELECT StartTime, TotalAmount 
+                FROM sales 
+                WHERE ComputerID=@PCID AND PaymentStatus='Unpaid' 
+                ORDER BY StartTime DESC LIMIT 1
+            "
+
             Using cmd As New MySqlCommand(query, conn)
                 cmd.Parameters.AddWithValue("@PCID", pcID)
+
                 Using dr As MySqlDataReader = cmd.ExecuteReader()
                     If dr.Read() Then
                         Dim startTime As DateTime = dr("StartTime")
@@ -468,11 +512,13 @@ Public Class sessionfrm
                         Dim elapsed As TimeSpan = DateTime.Now - startTime
 
                         If totalAmount > 0 Then
+                            ' Fixed session
                             Dim remainingMinutes As Double = (totalAmount / ratePerHour) * 60
                             Dim remaining As TimeSpan = TimeSpan.FromMinutes(remainingMinutes) - elapsed
                             If remaining.TotalSeconds < 0 Then remaining = TimeSpan.Zero
                             lblTimer.Text = $"Remaining: {remaining:hh\:mm\:ss} | ₱{totalAmount:F2}"
                         Else
+                            ' Open session
                             Dim amount As Decimal = Math.Round(elapsed.TotalHours * ratePerHour, 2)
                             lblTimer.Text = $"Usage Time: {elapsed:hh\:mm\:ss} | ₱{amount:F2}"
                         End If
@@ -481,28 +527,11 @@ Public Class sessionfrm
                     End If
                 End Using
             End Using
-        Catch
+
+        Catch ex As Exception
             lblTimer.Text = "Error updating timer"
         Finally
             CloseConnection()
         End Try
-    End Sub
-
-    ' ====== TIMER TICK ======
-    Private Sub sessionTimer_Tick(sender As Object, e As EventArgs) Handles sessionTimer.Tick
-        Try
-            If (DateTime.Now - lastComputerLoad).TotalSeconds >= 10 Then
-                LoadComputers()
-            End If
-
-            If SelectedPCID <> -1 Then
-                UpdateTimerLabel(SelectedPCID)
-            End If
-        Catch
-        End Try
-    End Sub
-
-    Private Sub pnlComputers_Paint(sender As Object, e As PaintEventArgs) Handles pnlComputers.Paint
-
     End Sub
 End Class
